@@ -1,0 +1,30 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Opslog · Incident desk</title>
+  <style>
+    :root{font-family:Inter,ui-sans-serif,system-ui,sans-serif;color:#17232b;background:#f2f5f4;font-synthesis:none}*{box-sizing:border-box}body{margin:0}.shell{max-width:1120px;margin:auto;padding:42px 24px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}.brand{font-size:14px;font-weight:800;letter-spacing:.12em;color:#187c66}.brand span{color:#a7b6b1}h1{font-size:30px;letter-spacing:-.04em;margin:8px 0 5px}.muted{color:#788680;font-size:14px;margin:0}.layout{display:grid;grid-template-columns:340px 1fr;gap:22px;align-items:start}.card{background:#fff;border:1px solid #e4ebe8;border-radius:12px;padding:22px;box-shadow:0 3px 12px #193b2c08}.card h2{font-size:16px;margin:0 0 18px}.field{display:block;margin:14px 0}.field span{display:block;font-size:12px;font-weight:700;color:#485952;margin-bottom:6px}.field input,.field select,.field textarea{font:inherit;width:100%;border:1px solid #d9e2de;border-radius:7px;padding:10px;background:#fff;color:#17232b}.field textarea{min-height:82px;resize:vertical}.button{border:0;border-radius:7px;background:#187c66;color:#fff;padding:10px 14px;font-weight:700;cursor:pointer}.full{width:100%;margin-top:5px}.stats{display:flex;gap:10px;margin-bottom:16px}.stat{flex:1;padding:12px 14px;border:1px solid #e4ebe8;border-radius:9px;background:#fff}.stat strong{display:block;font-size:20px}.stat span{font-size:11px;color:#788680}.toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.filter{font:inherit;border:1px solid #d9e2de;border-radius:7px;background:white;padding:8px}.incident{padding:17px 0;border-top:1px solid #edf1ef}.inc-head{display:flex;align-items:center;gap:9px}.incident h3{font-size:15px;margin:0}.meta{font-size:12px;color:#788680;margin:8px 0 0}.details{font-size:13px;color:#46564f;margin:9px 0 0;white-space:pre-wrap}.badge{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:4px 7px;border-radius:20px}.Critical,.High{background:#fff0ed;color:#b43b28}.Medium{background:#fff6df;color:#886000}.Low{background:#edf5f2;color:#507466}.status{background:#edf1ef;color:#44544c}.status-resolved{background:#e8f6ef;color:#19734b}.update{display:flex;align-items:center;gap:7px;margin-top:11px}.update select{font:inherit;font-size:12px;border:1px solid #d9e2de;border-radius:6px;padding:6px}.small{font-size:11px;color:#187c66;background:none;border:0;font-weight:700;cursor:pointer}.flash{padding:10px 12px;border-radius:7px;margin-bottom:13px;font-size:13px}.success{background:#e8f6ef;color:#19734b}.error{background:#fff0ed;color:#b43b28}.empty{padding:26px 0;color:#788680;font-size:14px}@media(max-width:760px){.shell{padding:25px 15px}.layout{grid-template-columns:1fr}.stats{gap:6px}.stat{padding:10px}.stat span{font-size:10px}}
+  </style>
+</head>
+<body><div class="shell">
+  <header class="top"><div><div class="brand">OPSLOG <span>/ INCIDENT DESK</span></div><h1>Incident log</h1><p class="muted">Capture operational issues and keep the current state visible.</p></div></header>
+  <div class="layout">
+    <aside class="card"><h2>Log an incident</h2>
+      {% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
+      <form method="post" action="{{ url_for('add_incident') }}">
+        <label class="field"><span>What happened?</span><input name="title" placeholder="e.g. Checkout requests timing out" required maxlength="160"></label>
+        <label class="field"><span>Affected service</span><input name="service" placeholder="e.g. checkout-api" required maxlength="80"></label>
+        <label class="field"><span>Severity</span><select name="severity">{% for severity in severities %}<option>{{ severity }}</option>{% endfor %}</select></label>
+        <label class="field"><span>Notes</span><textarea name="details" placeholder="Customer impact, symptoms, or useful context"></textarea></label>
+        <button class="button full" type="submit">Save incident</button>
+      </form>
+    </aside>
+    <section>
+      <div class="stats">{% for status in statuses %}<div class="stat"><strong>{{ counts[status] }}</strong><span>{{ status }}</span></div>{% endfor %}</div>
+      <div class="card"><div class="toolbar"><h2 style="margin:0">Recent incidents</h2><form method="get"><select class="filter" name="status" onchange="this.form.submit()"><option value="">All statuses</option>{% for status in statuses %}<option value="{{ status }}" {% if selected == status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select></form></div>
+      {% if incidents %}{% for incident in incidents %}<article class="incident"><div class="inc-head"><h3>{{ incident.title }}</h3><span class="badge {{ incident.severity }}">{{ incident.severity }}</span><span class="badge status {% if incident.status == 'Resolved' %}status-resolved{% endif %}">{{ incident.status }}</span></div><p class="meta">{{ incident.service }} · {{ incident.created_at[:16].replace('T', ' ') }} UTC</p>{% if incident.details %}<p class="details">{{ incident.details }}</p>{% endif %}<form class="update" method="post" action="{{ url_for('update_status', incident_id=incident.id) }}"><select name="status" aria-label="Update status for {{ incident.title }}">{% for status in statuses %}<option {% if incident.status == status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select><button class="small" type="submit">Update status</button></form></article>{% endfor %}{% else %}<div class="empty">No incidents here. Log the first one when something needs tracking.</div>{% endif %}
+      </div>
+    </section>
+  </div>
+</div></body></html>
