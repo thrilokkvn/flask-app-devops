@@ -7,8 +7,8 @@ on:
       - main
 
 jobs:
-  deploy:
-    name: Deploy Python Application
+  setup:
+    name: Setup and Test
     runs-on: ubuntu-latest
     steps:
         - name: Checkout Code
@@ -24,3 +24,25 @@ jobs:
         
         - name: Run unit tests
           run: python -m unittest discover -s tests -v
+        
+  build:
+    name: Build Image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+      
+      - name: Login to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v7
+        with:
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/flaskapp:${{ github.sha }}
