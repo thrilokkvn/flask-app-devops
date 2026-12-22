@@ -1,0 +1,23 @@
+name: CI/CD for Python Application
+run-name: Deployment of Python Application by @${{ github.actor }}
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    name: Deploy Python Application
+    runs-on: ubuntu-latest
+    steps:
+        - name: Checkout Code
+          uses: actions/checkout@v7
+        
+        - name: Setup Python
+          uses: actions/setup-python@v7
+          with:
+            python-version: '3.13'
+        
+        - name: Install dependencies
+          run: pip install -r requirements.txt
