@@ -38,6 +38,12 @@ jobs:
 
       - name: Build Docker image
         run: docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/flaskapp:${{ github.sha }} .
+
+      - name: Inspect setuptools inside image
+        run: |
+          docker run --rm --entrypoint sh \
+            ${{ secrets.DOCKERHUB_USERNAME }}/flaskapp:${{ github.sha }} \
+            -c "python -m pip show setuptools; find /usr/local/lib/python3.13 -iname '*setuptools*' -print"
         
       - name: Run Trivy vulnerability scanner
         uses: aquasecurity/trivy-action@v0.36.0
