@@ -26,7 +26,7 @@ jobs:
           run: python -m unittest discover -s tests -v
         
   build:
-    name: Build Image
+    name: Build and Scan Image
     runs-on: ubuntu-latest
     needs: setup
     steps:
